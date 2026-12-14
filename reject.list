@@ -1,1 +1,48 @@
+# Quantumult X · 自定义广告重写
+# 在主配置的 [rewrite_remote] 中引用，关闭资源解析器。
+hostname = acs.m.goofish.com, g-acs.m.goofish.com, acs.m.taobao.com, guide-acs.m.taobao.com, mp.weixin.qq.com, *.xiaohongshu.com, api-tx.dsocial.xyz
 
+# 闲鱼 · 首页、同城与搜索（2026-12-14）
+# 参考 @ddgksf2013、@ishowshu、@FFDNS、@Zirawell、@y0unge 和 UXian 的闲鱼规则。
+# 按广告模板及投放标记先过滤，再识别首页商品。兼容嵌套列表，保留分页信息和首页菜单。
+(?i)^https?://(?:(?:g-)?acs\.m\.goofish|(?:guide-)?acs\.m\.taobao)\.com(?::443)?/(?:[a-z0-9]+/){0,3}mtop\.taobao\.(?:idlehome\.home(?:\.community)?|idle\.home\.(?:whale\.modulet|firstdata)|wireless\.home\.xianyu(?:\.my)?\.awesome\.get|idlehome\.idle\.coin\.nextfresh)(?:[/?]|$) url jsonjq-response-body 'def valid: (type=="string" or type=="number") and (tostring|test("(?i)^( *|0|-1|false|null)$")|not); def paid: (.idle_ad_track!=null and (.idle_ad_track|valid) and ((.idle_ad_cid|valid) or (.ad_group_id|valid))); def sig: test("fish_home_advertise_card|fish_home_feeds_pager_banner|fish_local_advertise_card|idlefish_local_feed2_marketing|detail_recommend_ad_card|mamaAD|homeMultiBanner"); def ad: (tostring|sig) or any((..|objects|((.tag=="ad" or .tag=="AD" or paid),(.template?.name?=="fish_home_yunying_card_d3"),((.isAliMaMaAD,.isAliMamaAd,.isAd,.isAD,.is_ad,.isAdItem,.isSponsored)|values|tostring|test("(?i)^(true|1)$")),((.bizType,.biz_type,.cardType,.cardTypeValue,.cardEnum,.adType,.item
+(?i)^https?://(?:(?:g-)?acs\.m\.goofish|(?:guide-)?acs\.m\.taobao)\.com(?::443)?/(?:[a-z0-9]+/){0,3}mtop\.taobao\.(?:idlehome\.home\.(?:nextfresh|newitem\.page)|idle\.home\.nextfresh)(?:[/?]|$) url jsonjq-response-body 'def valid: (type=="string" or type=="number") and (tostring|test("(?i)^( *|0|-1|false|null)$")|not); def paid: (.idle_ad_track!=null and (.idle_ad_track|valid) and ((.idle_ad_cid|valid) or (.ad_group_id|valid))); def sig: test("fish_home_advertise_card|fish_home_feeds_pager_banner|fish_local_advertise_card|idlefish_local_feed2_marketing|detail_recommend_ad_card|mamaAD|homeMultiBanner"); def ad: (tostring|sig) or any((..|objects|((.tag=="ad" or .tag=="AD" or paid),(.template?.name?=="fish_home_yunying_card_d3"),((.isAliMaMaAD,.isAliMamaAd,.isAd,.isAD,.is_ad,.isAdItem,.isSponsored)|values|tostring|test("(?i)^(true|1)$")),((.bizType,.biz_type,.cardType,.cardTypeValue,.cardEnum,.adType,.item_type)|strings|test("(?i)^(mama_?ad|ads?|sponsored|promot(e|ion)|advertisement|home(
+# 同城信息流
+(?i)^https?://(?:(?:g-)?acs\.m\.goofish|(?:guide-)?acs\.m\.taobao)\.com(?::443)?/(?:[a-z0-9]+/){0,3}mtop\.taobao\.idle\.(?:local\.home|home\.nextnearby)(?:[/?]|$) url jsonjq-response-body 'def valid: (type=="string" or type=="number") and (tostring|test("(?i)^( *|0|-1|false|null)$")|not); def paid: (.idle_ad_track!=null and (.idle_ad_track|valid) and ((.idle_ad_cid|valid) or (.ad_group_id|valid))); def sig: test("fish_home_advertise_card|fish_home_feeds_pager_banner|fish_local_advertise_card|idlefish_local_feed2_marketing|detail_recommend_ad_card|mamaAD|homeMultiBanner"); def ad: (tostring|sig) or any((..|objects|((.tag=="ad" or .tag=="AD" or paid),(.template?.name?=="fish_home_yunying_card_d3"),((.isAliMaMaAD,.isAliMamaAd,.isAd,.isAD,.is_ad,.isAdItem,.isSponsored)|values|tostring|test("(?i)^(true|1)$")),((.bizType,.biz_type,.cardType,.cardTypeValue,.cardEnum,.adType,.item_type)|strings|test("(?i)^(mama_?ad|ads?|sponsored|promot(e|ion)|advertisement|home(page|multibanner)|banner)$")),(
+# 搜索结果，区分商品、搜索提示和搜索发现
+(?i)^https?://(?:(?:g-)?acs\.m\.goofish|(?:guide-)?acs\.m\.taobao)\.com(?::443)?/(?:[a-z0-9]+/){0,3}mtop\.taobao\.idlemtopsearch\.search(?:[/?]|$) url jsonjq-response-body 'def valid: (type=="string" or type=="number") and (tostring|test("(?i)^( *|0|-1|false|null)$")|not); def paid: (.idle_ad_track!=null and (.idle_ad_track|valid) and ((.idle_ad_cid|valid) or (.ad_group_id|valid))); def sig: test("fish_home_advertise_card|fish_home_feeds_pager_banner|fish_local_advertise_card|idlefish_local_feed2_marketing|detail_recommend_ad_card|mamaAD|homeMultiBanner"); def ad: (tostring|sig) or any((..|objects|((.tag=="ad" or .tag=="AD" or paid),(.template?.name?=="fish_home_yunying_card_d3"),((.isAliMaMaAD,.isAliMamaAd,.isAd,.isAD,.is_ad,.isAdItem,.isSponsored)|values|tostring|test("(?i)^(true|1)$")),((.bizType,.biz_type,.cardType,.cardTypeValue,.cardEnum,.adType,.item_type)|strings|test("(?i)^(mama_?ad|ads?|sponsored|promot(e|ion)|advertisement|home(page|multibanner)|banner)$")),((.adTag,.adLabel
+# 开屏广告
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.(?:[A-Za-z0-9_-]+\.)*splash\.ads(?:/|\?|$) url reject-200
+# 广告曝光
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.idle\.ad\.expose(?:/|\?|$) url reject-200
+# 商品底部推荐
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.taobao\.idle\.item\.recommend(?:\.list)?(?:/|\?|$) url jsonjq-response-body 'if (try (.data.cardList | type == "array") catch false) then .data.cardList |= map(select((([.cardData?.bizType?] | any(. == "mamaAD" or . == "AD")) or ([.data?.isAliMaMaAD?, .data?.exContent?.isAliMaMaAD?, .data?.item?.main?.exContent?.isAliMaMaAD?] | any(. == true or . == "true" or . == 1 or . == "1"))) | not)) else . end'
+# 首页频道
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.taobao\.idlehome\.home\.circle\.list(?:/|\?|$) url jsonjq-response-body 'if (try (.data.circleList | type == "array") catch false) then .data.circleList |= map(select((([.bizCode?] | any(. == "saveMoney"))) | not)) else . end'
+# 首页浮窗
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.taobao\.idle\.user\.strategy\.list(?:/|\?|$) url jsonjq-response-body 'if (try (.data.strategies | type == "array") catch false) then .data.strategies = [{}] else . end'
+# 搜索提示
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.taobao\.idlemtopsearch\.search\.shade(?:/|\?|$) url jsonjq-response-body 'if (try (.data.singleShadeWords | type == "array") catch false) then .data.singleShadeWords = [{}] else . end'
+# 猜你想搜
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.taobao\.idlemtopsearch\.item\.search\.activate(?:/|\?|$) url jsonjq-response-body 'if (try (.data.cardList | type == "array") catch false) then .data.cardList = [{}] else . end'
+# 搜索发现
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.taobao\.idlemtopsearch\.search\.discover(?:/|\?|$) url jsonjq-response-body 'if (try (.data.resultList | type == "array") catch false) then del(.data.resultList) else . end'
+# 个人页底部推荐
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.taobao\.idle\.item\.buy\.feeds(?:/|\?|$) url jsonjq-response-body 'if (try (.data.sections | type == "array") catch false) then del(.data.sections) else . end'
+# 个人页，保留账户、用户和交易入口，未知结构原样通过
+^https?://(?:g-)?acs\.m\.goofish\.com(?::443)?/gw/mtop\.idle\.user\.page\.my\.adapter(?:/|\?|$) url jsonjq-response-body 'if (try (.data.ability | type == "array") catch false) then .data.ability = [] else . end | if (try (.data.container.sections | type == "array") catch false) then (.data.container.sections | map(select(try (.sectionBizCode | test("head|user|trade")) catch false))) as $kept | if ($kept | length) > 0 then .data.container.sections = $kept else . end else . end'
+# AMDC 调度请求按网址处理。
+^http://amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:[/?]|$) url reject-200
+# 其余调度请求沿用 @ddgksf2013 的脚本。
+^http://(?!amdc\.m\.taobao\.com(?::80)?/amdc/mobileDispatch(?:[/?]|$))(?:amdc\.m\.taobao\.com|[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+){1,4}(?::\d+)?/amdc/mobileDispatch) url script-response-body https://raw.githubusercontent.com/ddgksf2013/Scripts/refs/heads/master/amdc.js
+
+# 公众号文章广告。合并 @NobyDa 的字段清理与 @ddgksf2013 的广告字段屏蔽。
+^https?://mp\.weixin\.qq\.com/mp/getappmsgad url jsonjq-response-body 'if type == "object" then walk(if type == "object" then with_entries(select(.key | contains("advertisement") | not)) else . end) | del(.appid) | .advertisement_num = 0 | .advertisement_info = [] else . end'
+
+# 小红书首页和本地页。沿用 @ddgksf2013 的 normal 类型筛选和 is_ads 过滤，频道列表单独交由原订阅处理。
+^https?://[a-z]+\.xiaohongshu\.com/api/sns/v\d/(?:homefeed(?!/categories)|localfeed) url jsonjq-response-body 'if (try (.data | type == "array") catch false) then .data |= map(select(type == "object") | select(.type == "normal" and (.is_ads == null or .is_ads == false or .is_ads == 0 or .is_ads == ""))) else . end'
+# 多位版本号的首页沿用原有广告标记判断。
+^https?://[a-z]+\.xiaohongshu\.com/api/sns/v\d{2,}/homefeed\? url jsonjq-response-body 'if (try (.data | type == "array") catch false) then .data |= map(select(type != "object" or .is_ads == null or .is_ads == false or .is_ads == 0 or .is_ads == "")) else . end'
+
+# 开屏合集的这条规则含多余空格，解析器会跳过。用原有表达式在本地补齐。
+^https?://api-tx\.dsocial\.xyz/api/.*/ad_ url reject-200
